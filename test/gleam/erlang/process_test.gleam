@@ -5,7 +5,6 @@ import gleam/erlang/process.{ProcessDown}
 import gleam/float
 import gleam/function
 import gleam/int
-import gleam/list
 import gleam/option.{Some}
 import gleam/set
 
@@ -36,8 +35,9 @@ pub fn subject_owner_test() {
 
 pub fn new_name_test() {
   let assert 1000 =
-    list.range(1, 1000)
-    |> list.map(fn(_) { process.new_name("name") })
+    int.range(from: 0, to: 1000, with: [], run: fn(names, _) {
+      [process.new_name("name"), ..names]
+    })
     |> set.from_list
     |> set.size
 }
@@ -585,7 +585,9 @@ pub fn select_trapped_exits_normal_test() {
 
 /// Traps exits, starts a linked child, runs `terminating_with` in the child,
 /// expects an `ExitMessage`, and returns the exit reason
-pub fn select_trapped_exits(terminating_with: fn() -> Nil) -> process.ExitReason {
+pub fn select_trapped_exits(
+  terminating_with: fn() -> Nil,
+) -> process.ExitReason {
   process.flush_messages()
 
   process.trap_exits(True)
